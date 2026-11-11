@@ -42,6 +42,7 @@ export const projects: Project[] = [
     description:
       'A team capstone: a postgraduate admissions platform for UCT\'s CS honours intake. Reconciles multi-source spreadsheet imports, applies configurable rules with a live preview, and manages the applicant lifecycle — plus a local-LLM "Ask" query feature.',
     tags: ['FastAPI', 'React', 'PostgreSQL', 'Supabase'],
+    link: 'https://github.com/mmahlatji/ADMIT',
     demo: 'data',
     file: 'admit.ts',
     kind: 'ts',

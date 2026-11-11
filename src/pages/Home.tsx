@@ -6,7 +6,8 @@ import ProjectCard from '../components/ProjectCard';
 import CodeBlock from '../components/CodeBlock';
 import { ArrowUpRightIcon } from '../components/icons';
 import { projects } from '../data/projects';
-import { experience, education, details, tools } from '../data/experience';
+import { experience, education, details, skills } from '../data/experience';
+import type { ExperienceItem } from '../data/experience';
 import { usePageTitle } from '../lib/usePageTitle';
 import { highlight } from '../lib/highlight';
 import '../styles/Home.css';
@@ -43,30 +44,37 @@ const profileLines: ReactNode[] = (() => {
   return lines;
 })();
 
-/* ---- about: details + stack ---- */
-const detailsSrc = `const details = {
+/* ---- about: details + skills ---- */
+const aboutSrc = `const details = {
 ${details.map((d) => `  ${d.label.toLowerCase()}: "${esc(d.value)}",`).join('\n')}
 };
 
-const stack = [${tools.map((t) => `"${t}"`).join(', ')}];`;
+const skills = {
+${skills
+  .map((s) => `  ${s.category}: [${s.items.map((i) => `"${i}"`).join(', ')}],`)
+  .join('\n')}
+};`;
 
-const detailsLines = highlight(detailsSrc);
+const detailsLines = highlight(aboutSrc);
 
 /* ---- timeline: experience/education as code ---- */
 function timelineSource(
   varName: string,
   typeName: string,
-  items: { period: string; role: string; company: string; description: string }[]
+  items: ExperienceItem[]
 ): string {
   const body = items
-    .map(
-      (item) => `  {
+    .map((item) => {
+      const notes = item.points.map((p) => `      "${esc(p)}"`).join(',\n');
+      return `  {
     role: "${esc(item.role)}",
     company: "${esc(item.company)}",
     period: "${esc(item.period)}",
-    note: "${esc(item.description)}"
-  }`
-    )
+    notes: [
+${notes}
+    ]
+  }`;
+    })
     .join(',\n');
   return `const ${varName}: ${typeName}[] = [
 ${body}
@@ -79,7 +87,7 @@ const educationLines = highlight(timelineSource('education', 'Education', educat
 export default function Home() {
   usePageTitle(
     'Moleboheng Mahlatji',
-    'Final-year BSc Computer Science & Applied Statistics student at the University of Cape Town, and Computer Science tutor.'
+    'Computer Science and Applied Statistics student at the University of Cape Town, and Computer Science tutor.'
   );
 
   const [copied, setCopied] = useState(false);
@@ -124,19 +132,12 @@ export default function Home() {
             {highlight('const me: Engineer = { currently: "CS Tutor @ UCT", principle: "The man who says he can and the man who says he can\'t are both correct" };')}
           </div>
 
-          <details className="hero__file">
-            <summary className="hero__file-summary mono">
-              <span className="hero__file-chevron">▸</span>
-              <span>profile.ts</span>
-              <span className="hero__file-hint" />
-            </summary>
-            <CodeBlock
-              lines={profileLines}
-              filename="profile.ts"
-              lang="TypeScript"
-              className="hero__file-code"
-            />
-          </details>
+          <CodeBlock
+            lines={profileLines}
+            filename="profile.ts"
+            lang="TypeScript"
+            className="hero__code"
+          />
 
           <div className="hero__actions">
             <Link to="/#projects" className="btn">
@@ -158,15 +159,17 @@ export default function Home() {
         <div className="about">
           <div className="about__bio">
             <p>
-              I build simulations and graphics — the kind of software you can
-              run and watch. You can try them in the projects below.
+              I'm a Computer Science and Applied Statistics student with a
+              strong analytical and technical foundation — goal-driven, and
+              persistent about finding effective solutions.
             </p>
             <p>
-              An internship at Reslocate taught me to work inside a real
-              codebase: review, ship, and keep the code readable.
+              Tutoring at UCT and interning at Reslocate taught me to explain
+              complex ideas simply and to ship inside a real codebase.
             </p>
             <p>
-              These days I write mostly Java and TypeScript.
+              I'm eager to keep applying these skills in practical settings
+              while I continue to learn and grow.
             </p>
           </div>
 
